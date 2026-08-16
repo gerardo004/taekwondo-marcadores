@@ -1,0 +1,11 @@
+{
+  "name": "marcador-taekwondo-wt",
+  "version": "1.0.0",
+  "description": "Marcador electrónico para combates de Taekwondo (Kyorugi) WT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node js/tests/tests.js",
+    "serve": "npx http-server -p 8080 ."
+  }
+}

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marcador Taekwondo WT</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ======================= SETUP: Competidores y combate ======================= -->
+  <div id="screen-setup" class="screen active">
+    <div class="topbar">
+      <h1>CONFIGURACIÓN DEL COMBATE</h1>
+      <div class="actions">
+        <button id="btn-goto-config">⚙ Configuración avanzada</button>
+        <button id="btn-goto-controls">🎮 Controles</button>
+      </div>
+    </div>
+    <div class="panel-scroll">
+      <div class="grid-2">
+        <div class="card competitor-form azul">
+          <h2 style="color:#6ea8ff">COMPETIDOR AZUL</h2>
+          <div class="field"><label>Nombre</label><input id="azul-nombre" /></div>
+          <div class="field"><label>Apellido</label><input id="azul-apellido" /></div>
+          <div class="field"><label>Academia / Club</label><input id="azul-club" /></div>
+          <div class="field"><label>País</label><input id="azul-pais" /></div>
+          <div class="field"><label>Número (opcional)</label><input id="azul-numero" /></div>
+        </div>
+        <div class="card competitor-form rojo">
+          <h2 style="color:#ff7a7a">COMPETIDOR ROJO</h2>
+          <div class="field"><label>Nombre</label><input id="rojo-nombre" /></div>
+          <div class="field"><label>Apellido</label><input id="rojo-apellido" /></div>
+          <div class="field"><label>Academia / Club</label><input id="rojo-club" /></div>
+          <div class="field"><label>País</label><input id="rojo-pais" /></div>
+          <div class="field"><label>Número (opcional)</label><input id="rojo-numero" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>FORMATO DEL COMBATE</h2>
+        <div class="row-flex">
+          <div class="field"><label>Número de rounds</label><input id="cfg-num-rounds" type="number" min="1" max="9" value="3" style="width:80px"/></div>
+          <div class="field"><label>Rounds necesarios para ganar</label><input id="cfg-rounds-needed" type="number" min="1" max="5" value="2" style="width:80px"/></div>
+          <div class="field"><label>Duración round (seg)</label><input id="cfg-round-duration" type="number" min="10" value="90" style="width:90px"/></div>
+          <div class="field"><label>Duración descanso (seg)</label><input id="cfg-rest-duration" type="number" min="0" value="60" style="width:90px"/></div>
+        </div>
+        <button id="btn-apply-round-times">Aplicar duración a todos los rounds</button>
+        <p class="text-dim" style="color:var(--text-dim);font-size:13px">Puedes ajustar cada round individualmente en "Configuración avanzada".</p>
+      </div>
+
+      <div class="card">
+        <h2>MODO</h2>
+        <div class="row-flex">
+          <label><input type="radio" name="modo" id="modo-competicion" checked/> Competición</label>
+          <label><input type="radio" name="modo" id="modo-entrenamiento"/> Entrenamiento</label>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:10px">
+        <button class="primary" id="btn-start-setup" style="font-size:20px;padding:16px 40px">CONTINUAR →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= CONTROLES: conexión y mapeo ======================= -->
+  <div id="screen-controls" class="screen">
+    <div class="topbar">
+      <h1>CONTROLES</h1>
+      <div class="actions"><button id="btn-controls-back">← Volver</button></div>
+    </div>
+    <div class="panel-scroll">
+      <div class="card">
+        <h2>CONTROLES CONECTADOS</h2>
+        <p style="color:var(--text-dim)">Presiona cualquier botón en cada mando para que el navegador lo detecte (limitación estándar de la API de Gamepad).</p>
+        <div id="gamepad-list"></div>
+      </div>
+      <div class="card">
+        <h2>ASIGNACIÓN DE ROLES</h2>
+        <p style="color:var(--text-dim);font-size:13px">Asigna cada mando conectado a un rol.</p>
+        <div id="gamepad-assignment"></div>
+      </div>
+      <div class="card">
+        <h2>PRUEBA DE CONTROLES</h2>
+        <div class="row-flex">
+          <button id="btn-toggle-test-mode">Activar modo prueba</button>
+        </div>
+        <div id="test-mode-log" style="margin-top:12px;font-family:monospace;font-size:14px;max-height:220px;overflow-y:auto;background:#0d0d10;padding:10px;border-radius:8px;"></div>
+      </div>
+      <div class="card">
+        <h2>REMAPEO DE TECLADO / BOTONES</h2>
+        <p style="color:var(--text-dim);font-size:13px">Mapeo actual (edítalo en Configuración avanzada → Controles si necesitas cambiarlo por completo). Vista rápida del teclado por defecto para Juez 1 y Operador:</p>
+        <div id="keymap-preview" style="font-family:monospace;font-size:13px;line-height:1.7"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= CONFIGURACIÓN AVANZADA ======================= -->
+  <div id="screen-config" class="screen">
+    <div class="topbar">
+      <h1>CONFIGURACIÓN AVANZADA</h1>
+      <div class="actions"><button id="btn-config-back">← Volver</button></div>
+    </div>
+    <div class="panel-scroll">
+      <div class="card">
+        <h2>PERFIL DE REGLAMENTO</h2>
+        <select id="cfg-rule-profile">
+          <option>WT estándar</option>
+          <option>Personalizado</option>
+          <option>Entrenamiento</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>PUNTUACIÓN</h2>
+        <div class="row-flex">
+          <div class="field"><label>Peto</label><input id="pts-peto" type="number" style="width:70px"/></div>
+          <div class="field"><label>Peto giro</label><input id="pts-peto-giro" type="number" style="width:70px"/></div>
+          <div class="field"><label>Cabeza</label><input id="pts-cabeza" type="number" style="width:70px"/></div>
+          <div class="field"><label>Cabeza giro</label><input id="pts-cabeza-giro" type="number" style="width:70px"/></div>
+          <div class="field"><label>Puño</label><input id="pts-puno" type="number" style="width:70px"/></div>
+          <div class="field"><label>Penalización Gam-jeom</label><input id="pts-gamjeom" type="number" style="width:70px"/></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ROUNDS INDIVIDUALES</h2>
+        <div id="rounds-editor"></div>
+      </div>
+
+      <div class="card">
+        <h2>GOLDEN POINT</h2>
+        <div class="row-flex">
+          <label><input type="checkbox" id="gp-enabled"/> Activar Golden Point en empates</label>
+          <div class="field"><label>Duración (seg)</label><input id="gp-duration" type="number" style="width:80px"/></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>JUECES</h2>
+        <div class="field"><label>Ventana de votación (ms)</label><input id="cfg-voting-window" type="number" style="width:100px"/></div>
+      </div>
+
+      <div class="card">
+        <h2>AUDIO Y PANTALLA</h2>
+        <div class="row-flex">
+          <label><input type="checkbox" id="cfg-sound-enabled"/> Sonidos activados</label>
+          <div class="field"><label>Volumen</label><input id="cfg-volume" type="range" min="0" max="1" step="0.05"/></div>
+          <label><input type="checkbox" id="cfg-animations-enabled"/> Animaciones activadas</label>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="primary" id="btn-save-config">Guardar configuración</button>
+        <button class="danger" id="btn-reset-config">Restablecer valores por defecto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= PANTALLA DE JUECES POR ROUND ======================= -->
+  <div id="screen-judges-count" class="screen">
+    <div class="panel-scroll" style="display:flex;align-items:center;justify-content:center">
+      <div class="card" style="max-width:480px;text-align:center">
+        <h2 id="judges-count-title">¿Cuántos jueces participarán en este round?</h2>
+        <div class="row-flex" style="justify-content:center;margin-top:20px">
+          <button class="judges-opt" data-count="1" style="font-size:24px;padding:20px 30px">1</button>
+          <button class="judges-opt" data-count="2" style="font-size:24px;padding:20px 30px">2</button>
+          <button class="judges-opt" data-count="3" style="font-size:24px;padding:20px 30px">3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MARCADOR PRINCIPAL ======================= -->
+  <div id="screen-match" class="screen">
+    <div class="topbar">
+      <h1>🥋 TAEKWONDO WT</h1>
+      <div class="actions">
+        <button id="btn-fullscreen">⛶ Pantalla completa</button>
+        <button id="btn-scoreboard-mode">👁 Modo marcador</button>
+        <button id="btn-open-history">📋 Historial</button>
+        <button id="btn-open-stats" class="hidden">📊 Estadísticas</button>
+      </div>
+    </div>
+
+    <div id="vote-banner-container"></div>
+
+    <div class="match-wrap">
+      <div class="match-header">
+        <div class="round-label" id="round-label">ROUND 1 / 3</div>
+        <div class="state-label" id="state-label"></div>
+        <div class="timer-big" id="timer-big">01:30</div>
+      </div>
+
+      <div class="competitors-row">
+        <div class="competitor-panel azul">
+          <div class="competitor-name" id="azul-display-name">AZUL</div>
+          <div class="competitor-sub" id="azul-display-sub"></div>
+          <div class="competitor-score" id="azul-score">0</div>
+          <div class="gamjeom-badge">GAM-JEOM: <span id="azul-gamjeom">0</span></div>
+        </div>
+        <div class="competitor-panel rojo">
+          <div class="competitor-name" id="rojo-display-name">ROJO</div>
+          <div class="competitor-sub" id="rojo-display-sub"></div>
+          <div class="competitor-score" id="rojo-score">0</div>
+          <div class="gamjeom-badge">GAM-JEOM: <span id="rojo-gamjeom">0</span></div>
+        </div>
+      </div>
+
+      <div class="round-wins-row">
+        <span>ROUND WINS</span>
+        <span class="azul-txt">AZUL <b id="azul-rounds">0</b></span>
+        <span class="rojo-txt">ROJO <b id="rojo-rounds">0</b></span>
+      </div>
+
+      <div class="judges-row" id="judges-row"></div>
+    </div>
+
+    <div class="operator-bar">
+      <button class="primary" id="op-start">▶ INICIAR</button>
+      <button id="op-pause">⏸ PAUSAR</button>
+      <button id="op-resume">▶ REANUDAR</button>
+      <button class="warn" id="op-finish-round">⏹ FINALIZAR ROUND</button>
+      <button id="op-undo">↩ DESHACER</button>
+      <button id="op-time-plus">+5 SEG</button>
+      <button id="op-time-minus">-5 SEG</button>
+      <button style="background:var(--azul)" id="op-gamjeom-azul">GAM-JEOM AZUL</button>
+      <button style="background:var(--rojo)" id="op-gamjeom-rojo">GAM-JEOM ROJO</button>
+      <button class="danger" id="op-reset">🔄 REINICIAR COMBATE</button>
+    </div>
+  </div>
+
+  <!-- ======================= DESCANSO ======================= -->
+  <div id="screen-rest" class="screen">
+    <div class="panel-scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <h2 style="letter-spacing:6px;color:var(--text-dim)">DESCANSO</h2>
+      <div class="timer-big" id="rest-timer-big">01:00</div>
+      <button class="primary" id="btn-skip-rest" style="margin-top:20px">Saltar descanso →</button>
+    </div>
+  </div>
+
+  <!-- ======================= FIN DEL ROUND ======================= -->
+  <div id="screen-round-end" class="screen">
+    <div class="panel-scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <h2 style="letter-spacing:6px;color:var(--text-dim)">🏆 ROUND GANADO</h2>
+      <div class="winner-name" id="round-winner-name" style="font-size:56px;font-weight:900"></div>
+      <button class="primary" id="btn-continue-after-round" style="margin-top:24px">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- ======================= GOLDEN POINT (sin resolver por tiempo) ======================= -->
+  <div id="screen-golden-tie" class="screen">
+    <div class="panel-scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <h2 style="letter-spacing:6px;color:var(--amarillo)">GOLDEN POINT — SIN DECISIÓN</h2>
+      <p style="color:var(--text-dim)">El tiempo terminó sin un punto válido. Selecciona el criterio de desempate configurado.</p>
+      <div class="row-flex">
+        <button id="btn-golden-winner-azul" style="background:var(--azul)">Ganador: AZUL</button>
+        <button id="btn-golden-winner-rojo" style="background:var(--rojo)">Ganador: ROJO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= RESULTADO FINAL ======================= -->
+  <div id="screen-result" class="screen">
+    <div class="topbar">
+      <h1>RESULTADO FINAL</h1>
+      <div class="actions">
+        <button id="btn-export-json">⬇ JSON</button>
+        <button id="btn-export-csv">⬇ CSV</button>
+        <button id="btn-export-pdf">⬇ PDF</button>
+      </div>
+    </div>
+    <div class="panel-scroll">
+      <div class="big-result">
+        <div style="letter-spacing:4px;color:var(--text-dim)">GANADOR</div>
+        <div class="winner-name" id="final-winner-name">—</div>
+        <div style="font-size:20px;color:var(--text-dim)">
+          Rounds — AZUL <b id="final-rounds-azul">0</b> &nbsp;|&nbsp; ROJO <b id="final-rounds-rojo">0</b>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="color:#6ea8ff">ESTADÍSTICAS AZUL</h2>
+          <div id="stats-azul"></div>
+        </div>
+        <div class="card">
+          <h2 style="color:#ff7a7a">ESTADÍSTICAS ROJO</h2>
+          <div id="stats-rojo"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>RESULTADO POR ROUND</h2>
+        <div id="round-by-round"></div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="primary" id="btn-new-match">Nuevo combate →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= HISTORIAL ======================= -->
+  <div id="screen-history" class="screen">
+    <div class="topbar">
+      <h1>HISTORIAL</h1>
+      <div class="actions"><button id="btn-history-back">← Volver</button></div>
+    </div>
+    <div class="panel-scroll">
+      <div class="row-flex" style="margin-bottom:14px">
+        <select id="hist-filter-judge"><option value="">Todos los jueces</option></select>
+        <select id="hist-filter-competitor">
+          <option value="">Ambos competidores</option>
+          <option value="azul">Azul</option>
+          <option value="rojo">Rojo</option>
+        </select>
+        <select id="hist-filter-round"><option value="">Todos los rounds</option></select>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Hora</th><th>Round</th><th>Juez</th><th>Competidor</th><th>Acción</th><th>Puntos</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL DE CONFIRMACIÓN ======================= -->
+  <div id="modal-confirm" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="modal-confirm-text">¿Confirmar acción?</h3>
+      <div class="modal-actions">
+        <button id="modal-confirm-yes" class="danger">Sí, confirmar</button>
+        <button id="modal-confirm-no">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= ALERTA DE DESCONEXIÓN ======================= -->
+  <div id="disconnect-alert" class="vote-banner hidden" style="border-color:var(--rojo-alerta);top:16px"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
